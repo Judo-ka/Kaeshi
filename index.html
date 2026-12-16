@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="KAESHI — бесплатный журнал бросков для дзюдо: тренировки, рандори, календарь, пояс и статистика.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KAESHI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>KAESHI — журнал бросков для дзюдо</title>
+<style>
+:root{--bg:#000;--fg:#fff;--mut:#8a8a8a;--line:#1f1f1f;--card:#0c0c0c;--field:#000;--yel:#FFD60A;--red:#ff4d4f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;min-height:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;min-height:100dvh;padding:28px 20px 120px;position:relative;z-index:1}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#000}
+#bg svg{width:100%;height:100%;display:block;filter:blur(8px)}
+#bg img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(8px)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;line-height:1.05}
+.label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.muted{color:var(--mut);font-size:13px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+input,select{width:100%;background:var(--field);border:1px solid #2a2a2a;color:#fff;border-radius:12px;padding:14px;font-size:16px;outline:none;font-family:inherit;appearance:none;-webkit-appearance:none;color-scheme:dark}
+select{background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+input:focus,select:focus{border-color:#fff}
+input:disabled{opacity:.5}
+input[type=number]{-moz-appearance:textfield}
+.mini{width:76px;padding:8px;text-align:center;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;background:#fff;color:#000;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:#fff;border:1px solid #333}
+.btn:disabled{opacity:.3;cursor:default}
+.plus{width:56px;height:52px;flex:0 0 56px;border-radius:12px;background:#fff;color:#000;border:none;font-size:30px;font-weight:500;cursor:pointer;line-height:1;font-family:inherit}
+.plus:active{transform:scale(.95)}
+.row{display:flex;align-items:center;gap:12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;width:100%;color:#fff;font-family:inherit;text-align:left}
+.item:active{border-color:#555}
+.item.dim{opacity:.35;cursor:default}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.chip{display:inline-block;border:1px solid #333;border-radius:999px;padding:6px 12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ccc;white-space:nowrap}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.back{background:none;border:none;color:#fff;font-size:13px;cursor:pointer;font-family:inherit;letter-spacing:.12em;text-transform:uppercase;padding:6px 0;font-weight:600}
+.hero{padding:56px 0 8px}
+.hero h1{font-size:60px;line-height:.92;letter-spacing:-.04em}
+.hero p{color:var(--mut);margin-top:22px;line-height:1.6;font-size:15px}
+.logo{display:block;width:100%;max-width:300px;height:auto;margin-bottom:28px}
+.center{min-height:60vh;display:flex;flex-direction:column;justify-content:center}
+.msg{color:#ccc;font-size:15px;line-height:1.6;margin-top:14px}
+.legal{font-size:12px;color:var(--mut);line-height:1.6;margin-top:22px;text-align:center}
+.link{color:#fff;text-decoration:underline;cursor:pointer;background:none;border:none;font:inherit;padding:0}
+.privacy p{color:#bbb;font-size:14px;line-height:1.7;margin-top:10px}
+.privacy h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-top:24px;color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.total{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.hr{height:1px;background:var(--line);margin:16px 0}
+.entry{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+.entry:last-child{border-bottom:none}
+.entry-main{background:none;border:none;color:#fff;font-family:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;flex:1;padding:0}
+.del{background:none;border:none;color:var(--mut);font-size:14px;cursor:pointer;padding:4px 6px;font-family:inherit}
+.del.armed{color:var(--yel);font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:26px 0;font-size:14px}
+h2{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:30px 0 12px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.bar i{display:block;width:100%;background:var(--red);border-radius:6px 6px 2px 2px;box-shadow:0 0 14px rgba(255,77,79,.25)}
+.bar b{font-size:11px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;min-height:14px}
+.bar span{font-size:9px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.cal-head,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-head{text-align:center;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--yel);margin-top:16px}
+.cal-grid{margin-top:8px}
+.day{aspect-ratio:1;border-radius:10px;border:1px solid #222;background:var(--card);color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0}
+.day.has{background:var(--yel);color:#000;border-color:var(--yel)}
+.day.today{box-shadow:inset 0 0 0 1px #fff}
+.day.sel{border:2px solid #fff}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(0,0,0,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:10}
+.nav button{flex:1;background:none;border:none;color:var(--mut);font-family:inherit;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:10px 2px;cursor:pointer;font-weight:600}
+.nav button.on{color:#fff}
+.nav button.on.cal{color:var(--yel)}
+.toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ---------- backend (Supabase) ---------- */
+const SB_URL = 'https://gavhbtozwxermbuzgidr.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhdmhidG96d3hlcm1idXpnaWRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTE0MTYsImV4cCI6MjExMjk2NzQxNn0.SwIiMm_mHHWOdBaWDCOMS_hWyLkS9Qe2DGB5xF-tY30';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+const KEY = 'sportlog.v2';
+const SPORTS = [
+  { id: 'judo',   name: 'Дзюдо',  on: true  },
+  { id: 'karate', name: 'Карате', on: false },
+  { id: 'boxing', name: 'Бокс',   on: false },
+  { id: 'sambo',  name: 'Самбо',  on: false }
+];
+const BELTS = ['Белый', 'Жёлтый', 'Оранжевый', 'Зелёный', 'Синий', 'Коричневый', 'Чёрный'];
+const JUDO_THROWS = [
+  'Uchi-mata', 'O-soto-gari', 'O-uchi-gari', 'Seoi-nage', 'Ippon-seoi-nage',
+  'Harai-goshi', 'O-goshi', 'Tai-otoshi', 'Ko-uchi-gari', 'Osoto-guruma',
+  'Morote-gari', 'Kouchi-gari', 'Sasae-tsurikomi-ashi', 'Tomoe-nage', 'Ura-nage'
+];
+const MONTHS_RU = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+/* ---------- helpers ---------- */
+function pad(n) { return String(n).padStart(2, '0'); }
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseYmd(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0); }
+function noonISO(s) { return parseYmd(s).toISOString(); }
+function fmtDate(iso) { return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }); }
+function toNum(v) {
+  const n = parseInt(v, 10);
+  if (isNaN(n) || n < 0) return null;
+  return Math.min(n, 9999);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function uid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+  });
+}
+function val(id) { return document.getElementById(id).value.trim(); }
+
+/* ---------- local cache ---------- */
+function newDraft(date) {
+  return { date: date || ymd(new Date()), entries: [], fights: null, fightMin: null, rubberMin: null };
+}
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!d || typeof d !== 'object') d = {};
+  if (!Array.isArray(d.trainings)) d.trainings = [];
+  if (!('user' in d)) d.user = null;
+  if (!('ownerId' in d)) d.ownerId = null;
+  if (Array.isArray(d.draft)) d.draft = Object.assign(newDraft(), { entries: d.draft });
+  else if (!d.draft || typeof d.draft !== 'object') d.draft = newDraft();
+  else d.draft = Object.assign(newDraft(), d.draft);
+  return d;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+}
+function clearCache() {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+}
+
+let db = load();
+let view = { name: 'welcome', param: null };
+let cal = null;
+let toastTimer = null;
+let booted = false;
+let busy = false;
+
+/* ---------- small helpers ---------- */
+function sum(t) { return (t.entries || []).reduce((s, e) => s + e.count, 0); }
+function draftTotal() { return db.draft.entries.reduce((s, e) => s + e.count, 0); }
+function sportName() {
+  const s = SPORTS.find(x => x.id === (db.user && db.user.sport));
+  return s ? s.name : '';
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+function go(name, param) {
+  view = { name, param: param === undefined ? null : param };
+  render();
+  window.scrollTo(0, 0);
+}
+function findT(id) { return db.trainings.find(x => x.id === id); }
+function trainingsOn(key) {
+  return db.trainings.filter(t => ymd(new Date(t.date)) === key).sort((a, b) => a.date.localeCompare(b.date));
+}
+function barsHtml(items) {
+  const max = Math.max(1, ...items.map(x => x.count));
+  return items.map(x => `
+    <div class="bar">
+      <b>${x.count || ''}</b>
+      <i style="height:${x.count ? Math.max(6, Math.round(x.count / max * 110)) : 2}px"></i>
+      <span>${x.label}</span>
+    </div>`).join('');
+}
+
+/* ---------- stats ---------- */
+function weekStats() {
+  const LABELS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    days.push({ key: ymd(d), label: LABELS[d.getDay()], count: 0 });
+  }
+  const map = {};
+  days.forEach(d => { map[d.key] = d; });
+  let sessions = 0, fights = 0, fightMin = 0, rubber = 0;
+  db.trainings.forEach(t => {
+    const k = ymd(new Date(t.date));
+    if (map[k]) {
+      map[k].count += sum(t);
+      sessions++;
+      fights += t.fights || 0;
+      fightMin += t.fightMin || 0;
+      rubber += t.rubberMin || 0;
+    }
+  });
+  const total = days.reduce((s, d) => s + d.count, 0);
+  return { days, total, sessions, fights, fightMin, rubber };
+}
+function weeksStats(n) {
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const out = [];
+  for (let w = n - 1; w >= 0; w--) {
+    const end = new Date(today);
+    end.setDate(today.getDate() - 7 * w);
+    const start = new Date(end);
+    start.setDate(end.getDate() - 6);
+    const a = ymd(start), b = ymd(end);
+    let c = 0;
+    db.trainings.forEach(t => {
+      const k = ymd(new Date(t.date));
+      if (k >= a && k <= b) c += sum(t);
+    });
+    out.push({ label: pad(start.getDate()) + '.' + pad(start.getMonth() + 1), count: c });
+  }
+  return out;
+}
+
+/* ---------- training backgrounds (original stylized artwork) ---------- */
+const BG = {
+  tatami: `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="tm" width="160" height="80" patternUnits="userSpaceOnUse"><rect width="160" height="80" fill="#121212"/><rect x="1" y="1" width="158" height="78" fill="none" stroke="#2c2c2c" stroke-width="2"/></pattern></defs><rect width="800" height="450" fill="url(#tm)"/></svg>`,
+  uchi: `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#0b0b0b"/><g fill="#fff" opacity=".22"><g fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M300 170L330 280"/><path d="M305 195L372 178L420 190"/><path d="M300 200L262 246"/><path d="M330 280L316 378L308 430"/><path d="M330 280L390 300L446 268"/><path d="M470 300L540 250"/><path d="M540 250L620 200L686 160"/><path d="M540 250L612 300L650 380"/><path d="M500 300L470 350"/></g><circle cx="292" cy="132" r="24"/><circle cx="566" cy="224" r="24"/></g></svg>`,
+  seoi: `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#0b0b0b"/><g fill="#fff" opacity=".22"><g fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M300 330L360 230"/><path d="M360 240L420 270L470 260"/><path d="M300 330L280 430"/><path d="M300 330L330 430"/><path d="M360 230L470 120"/><path d="M470 120L560 80L640 60"/><path d="M470 120L530 30"/></g><circle cx="384" cy="206" r="24"/><circle cx="500" cy="96" r="24"/></g></svg>`
+};
+function trainingBgKey(t) {
+  const names = t.entries.map(e => e.name.toLowerCase().replace(/[^a-zа-яё]/g, ''));
+  if (names.some(n => /uchimata|учимата/.test(n))) return 'uchi';
+  if (names.some(n => /seoinage|сеоинаг/.test(n))) return 'seoi';
+  return 'tatami';
+}
+function setBg(key) {
+  const el = document.getElementById('bg');
+  const k = key || '';
+  if (el.dataset.key === k) return;
+  el.dataset.key = k;
+  el.innerHTML = k ? BG[k] : '';
+}
+
+/* ---------- data mapping ---------- */
+function toRow(t) {
+  return {
+    id: t.id,
+    user_id: db.user.id,
+    name: t.name,
+    date: t.date,
+    entries: t.entries || [],
+    fights: t.fights,
+    fight_min: t.fightMin,
+    rubber_min: t.rubberMin
+  };
+}
+function fromRow(r) {
+  return {
+    id: r.id,
+    name: r.name,
+    date: r.date,
+    entries: r.entries || [],
+    fights: r.fights,
+    fightMin: r.fight_min,
+    rubberMin: r.rubber_min
+  };
+}
+
+/* ---------- remote sync ---------- */
+async function remoteUpsertTraining(t) {
+  if (!db.user) return false;
+  const { error } = await sb.from('trainings').upsert(toRow(t));
+  if (error) { toast('Нет связи: изменения не сохранены на сервере'); return false; }
+  return true;
+}
+const syncTimers = {};
+function syncTraining(id) {
+  clearTimeout(syncTimers[id]);
+  syncTimers[id] = setTimeout(() => {
+    const t = findT(id);
+    if (t) remoteUpsertTraining(t);
+  }, 700);
+}
+let profTimer = null;
+async function pushProfile() {
+  if (!db.user) return;
+  const { error } = await sb.from('profiles').upsert({
+    id: db.user.id, name: db.user.name, belt: db.user.belt, sport: db.user.sport
+  });
+  if (error) toast('Нет связи: профиль не сохранён');
+}
+function syncProfile(immediate) {
+  if (immediate) return pushProfile();
+  clearTimeout(profTimer);
+  profTimer = setTimeout(pushProfile, 700);
+}
+
+/* ---------- auth ---------- */
+function authError(e) {
+  const m = (e && e.message) || '';
+  if (/invalid login/i.test(m)) return 'Неверная почта или пароль';
+  if (/already registered|already been registered/i.test(m)) return 'Такая почта уже зарегистрирована';
+  if (/email not confirmed/i.test(m)) return 'Сначала подтвердите почту по письму';
+  if (/password/i.test(m)) return 'Пароль должен быть не короче 6 символов';
+  if (/email/i.test(m)) return 'Проверьте адрес почты';
+  return 'Не получилось, попробуйте ещё раз';
+}
+
+async function register() {
+  if (busy) return;
+  const name = val('rName');
+  const email = val('rMail');
+  const password = document.getElementById('rPass').value;
+  const belt = document.getElementById('rBelt').value;
+  if (!name) { toast('Введите имя'); return; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Проверьте адрес почты'); return; }
+  if (password.length < 6) { toast('Пароль не короче 6 символов'); return; }
+  busy = true;
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
+  busy = false;
+  if (error) { toast(authError(error)); return; }
+  if (!data.session) { go('confirm'); return; }
+  db.user = { id: data.user.id, email, name, belt, sport: null };
+  db.ownerId = data.user.id;
+  save();
+  await syncProfile(true);
+  go('sport');
+}
+
+async function login() {
+  if (busy) return;
+  const email = val('lMail');
+  const password = document.getElementById('lPass').value;
+  if (!email || !password) { toast('Введите почту и пароль'); return; }
+  busy = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  busy = false;
+  if (error) { toast(authError(error)); return; }
+  const ok = await loadRemote(data.user);
+  if (!ok) toast('Нет связи с сервером');
+  go('home');
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  db.user = null;
+  db.trainings = [];
+  db.ownerId = null;
+  db.draft = newDraft();
+  clearCache();
+  go('welcome');
+}
+
+/* Loads the account and its trainings from the server.
+   Local trainings made before the first cloud login are uploaded once. */
+async function loadRemote(user) {
+  const pendingLocal = db.ownerId ? [] : db.trainings.slice();
+  const { data: prof, error: pErr } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (pErr) return false;
+  const meta = user.user_metadata || {};
+  const profile = prof || {
+    id: user.id,
+    name: meta.name || (user.email || '').split('@')[0],
+    belt: 'Белый',
+    sport: null
+  };
+  if (!prof) await sb.from('profiles').upsert(profile);
+  db.user = {
+    id: user.id,
+    email: user.email || '',
+    name: profile.name,
+    belt: profile.belt || 'Белый',
+    sport: profile.sport || null
+  };
+  db.ownerId = user.id;
+
+  const { data: rows, error: tErr } = await sb.from('trainings').select('*').order('date', { ascending: false });
+  if (tErr) return false;
+  if (rows.length === 0 && pendingLocal.length) {
+    for (const t of pendingLocal) {
+      t.id = uid();
+      await sb.from('trainings').upsert(toRow(t));
+    }
+    db.trainings = pendingLocal;
+  } else {
+    db.trainings = rows.map(fromRow);
+  }
+  save();
+  return true;
+}
+
+async function boot() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      const ok = await loadRemote(session.user);
+      if (!ok && !db.user) {
+        const email = session.user.email || '';
+        db.user = { id: session.user.id, email, name: email.split('@')[0], belt: 'Белый', sport: null };
+      }
+    } else {
+      db.user = null;
+      db.trainings = [];
+      db.ownerId = null;
+      clearCache();
+    }
+  } catch (e) {
+    // offline: keep the cached view
+  }
+  booted = true;
+  render();
+}
+
+/* ---------- onboarding ---------- */
+function viewWelcome() {
+  return `
+  <div class="hero">
+    <img class="logo" src="logo.svg" alt="KAESHI">
+    <div class="label">Журнал бросков · дзюдо</div>
+    <h1 style="margin-top:20px">Считай<br>каждый<br>бросок.</h1>
+    <p>Журнал бросков для спортсменов: пояс, тренировки и недельная сводка — всё в одном месте.</p>
+  </div>
+  <div style="margin-top:48px"><button class="btn" onclick="go('register')">Начать</button></div>
+  <div class="legal"><button class="link" onclick="go('login')">Уже есть аккаунт? Войти</button></div>`;
+}
+
+function viewRegister() {
+  const belts = BELTS.map(b => `<option>${b}</option>`).join('');
+  return `
+  <div class="top"><button class="back" onclick="go('welcome')">← Назад</button><span class="label">Шаг 1 из 2</span></div>
+  <h1 style="margin-top:22px">Аккаунт</h1>
+  <p class="muted" style="margin:10px 0 28px">Создайте аккаунт, чтобы тренировки были доступны с любого устройства.</p>
+  <div class="list">
+    <div><div class="label" style="margin-bottom:8px">Имя</div><input id="rName" maxlength="30" placeholder="Как вас зовут" autocomplete="name"></div>
+    <div><div class="label" style="margin-bottom:8px">E-mail</div><input id="rMail" type="email" placeholder="name@mail.ru" autocomplete="email"></div>
+    <div><div class="label" style="margin-bottom:8px">Пароль</div><input id="rPass" type="password" placeholder="Не короче 6 символов" autocomplete="new-password"></div>
+    <div><div class="label" style="margin-bottom:8px">Пояс</div><select id="rBelt">${belts}</select></div>
+  </div>
+  <div style="margin-top:28px"><button class="btn" onclick="register()">Создать аккаунт</button></div>
+  <div class="legal">Создавая аккаунт, вы соглашаетесь с <button class="link" onclick="go('privacy')">политикой конфиденциальности</button>.<br><br><button class="link" onclick="go('login')">Уже есть аккаунт? Войти</button></div>`;
+}
+
+function viewLogin() {
+  return `
+  <div class="top"><button class="back" onclick="go('welcome')">← Назад</button><span class="label">Вход</span></div>
+  <h1 style="margin-top:22px">Войти</h1>
+  <div class="list" style="margin-top:28px">
+    <div><div class="label" style="margin-bottom:8px">E-mail</div><input id="lMail" type="email" autocomplete="email"></div>
+    <div><div class="label" style="margin-bottom:8px">Пароль</div><input id="lPass" type="password" autocomplete="current-password"></div>
+  </div>
+  <div style="margin-top:28px"><button class="btn" onclick="login()">Войти</button></div>
+  <div class="legal"><button class="link" onclick="go('register')">Нет аккаунта? Регистрация</button></div>`;
+}
+
+function viewConfirm() {
+  return `
+  <div class="center">
+    <div class="label">Почта</div>
+    <h1 style="margin-top:14px">Проверьте<br>письмо</h1>
+    <p class="msg">Мы отправили ссылку для подтверждения. Перейдите по ней, а затем войдите в аккаунт.</p>
+    <div style="margin-top:32px"><button class="btn" onclick="go('login')">Войти</button></div>
+  </div>`;
+}
+
+function viewPrivacy() {
+  return `
+  <div class="top"><button class="back" onclick="go(db.user ? 'profile' : 'welcome')">← Назад</button><span class="label">Конфиденциальность</span></div>
+  <h1 style="margin-top:22px">Политика</h1>
+  <div class="privacy">
+    <h3>Какие данные</h3>
+    <p>Имя, адрес почты, пояс, выбранный вид спорта и записи о тренировках. Пароль хранится на сервере Supabase в зашифрованном виде и приложению не виден.</p>
+    <h3>Зачем</h3>
+    <p>Чтобы вы входили в аккаунт, видели тренировки на любом устройстве и получали статистику.</p>
+    <h3>Кто видит</h3>
+    <p>Только вы. Другие пользователи ваши записи не видят. Данные не передаются третьим лицам, кроме сервиса хранения Supabase.</p>
+    <h3>Удаление</h3>
+    <p>Отдельные тренировки можно удалить в приложении. Чтобы удалить аккаунт целиком, напишите администратору сайта.</p>
+  </div>`;
+}
+
+function viewSport() {
+  const items = SPORTS.map(s => `
+    <div class="item ${s.on ? '' : 'dim'}" ${s.on ? `onclick="pickSport('${s.id}')"` : ''}>
+      <div><div class="num" style="font-size:18px">${s.name}</div><div class="muted">${s.on ? 'Доступно' : 'Скоро'}</div></div>
+      <span class="chip ${s.on ? 'on' : ''}">${s.on ? 'Выбрать' : 'Скоро'}</span>
+    </div>`).join('');
+  return `
+  <div class="top"><span class="label">Шаг 2 из 2</span></div>
+  <h1 style="margin-top:22px">Спорт</h1>
+  <p class="muted" style="margin:10px 0 28px">Выберите дисциплину. Остальные появятся позже.</p>
+  <div class="list">${items}</div>`;
+}
+
+async function pickSport(id) {
+  db.user.sport = id;
+  save();
+  await syncProfile(true);
+  go('home');
+}
+
+/* ---------- home ---------- */
+function viewHome() {
+  const w = weekStats();
+  const list = [...db.trainings].sort((a, b) => b.date.localeCompare(a.date)).map(t => `
+    <button class="item" onclick="go('training','${t.id}')">
+      <div><div class="num">${esc(t.name)}</div><div class="muted">${fmtDate(t.date)} · ${sum(t)} бр.${t.fights ? ' · ' + t.fights + ' сх.' : ''}</div></div>
+      <span class="muted">→</span>
+    </button>`).join('');
+  const draftLine = db.draft.entries.length
+    ? `<button class="item" style="margin-top:12px" onclick="go('throws')">
+         <div><div class="num">Черновик</div><div class="muted">${draftTotal()} бр. не сохранено</div></div>
+         <span class="muted">→</span>
+       </button>`
+    : '';
+  return `
+  <div class="top">
+    <div>
+      <div class="label">${esc(sportName())}</div>
+      <h1 style="margin-top:8px">${esc(db.user.name)}</h1>
+    </div>
+    <span class="chip on">${esc(db.user.belt)}</span>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <div class="label">Неделя</div>
+    <div class="row" style="margin-top:10px;align-items:flex-end;justify-content:space-between">
+      <div class="total">${w.total}</div>
+      <div class="muted" style="text-align:right;padding-bottom:6px">бросков<br>${w.sessions} тр.</div>
+    </div>
+    <div class="muted" style="margin-top:12px">Схваток: <span style="color:#fff">${w.fights}</span> · борьба: <span style="color:#fff">${w.fightMin} мин</span> · резина: <span style="color:#fff">${w.rubber} мин</span></div>
+    <div class="bars">${barsHtml(w.days.map(d => ({ label: d.label, count: d.count })))}</div>
+  </div>
+
+  <button class="btn" style="margin-top:16px" onclick="go('throws')">Броски</button>
+  ${draftLine}
+
+  <h2>Тренировки</h2>
+  ${list
+    ? `<div class="list">${list}</div>`
+    : `<div class="card empty">Пока нет тренировок. Нажмите «Броски», чтобы записать первую.</div>`}`;
+}
+
+/* ---------- shared fields: randori & rubber band ---------- */
+function metricFields(v, onf) {
+  const x = n => (n == null ? '' : n);
+  return `
+  <div class="grid2">
+    <div><div class="label" style="margin-bottom:8px">Схваток</div>
+      <input type="number" inputmode="numeric" min="0" placeholder="0" value="${x(v.fights)}" oninput="${onf('fights')}"></div>
+    <div><div class="label" style="margin-bottom:8px">Время борьбы, мин</div>
+      <input type="number" inputmode="numeric" min="0" placeholder="0" value="${x(v.fightMin)}" oninput="${onf('fightMin')}"></div>
+  </div>
+  <div class="hr"></div>
+  <div><div class="label" style="margin-bottom:8px">Тяга резины, мин</div>
+    <input type="number" inputmode="numeric" min="0" placeholder="0" value="${x(v.rubberMin)}" oninput="${onf('rubberMin')}"></div>`;
+}
+
+/* ---------- create a training ---------- */
+function viewThrows() {
+  const d = db.draft;
+  const opts = JUDO_THROWS.map(n => `<option value="${esc(n)}">`).join('');
+  return `
+  <div class="top"><button class="back" onclick="go('home')">← Назад</button><span class="label">Заметка</span></div>
+  <h1 style="margin-top:22px">Броски</h1>
+
+  <div class="label" style="margin:22px 0 8px">Дата тренировки</div>
+  <input type="date" value="${d.date}" oninput="setDraft('date', this.value)">
+
+  <div class="card" style="margin-top:14px">
+    <div class="label" style="margin-bottom:8px">Бросок</div>
+    <input id="tName" list="throwList" maxlength="40" placeholder="Например, Uchi-mata" autocomplete="off">
+    <datalist id="throwList">${opts}</datalist>
+    <div class="label" style="margin:16px 0 8px">Количество</div>
+    <div class="row">
+      <input id="tCount" type="number" inputmode="numeric" min="1" max="999" value="1">
+      <button class="plus" onclick="addThrow()" aria-label="Добавить">+</button>
+    </div>
+  </div>
+
+  <h2>Рандори и тяга</h2>
+  <div class="card">${metricFields(d, f => `setDraft('${f}', this.value)`)}</div>
+
+  <h2>В тренировке</h2>
+  <div class="card" id="draft"></div>
+  <button class="btn" style="margin-top:16px" onclick="saveTraining()">Сохранить тренировку</button>`;
+}
+
+function setDraft(f, v) {
+  if (f === 'date') { if (v) db.draft.date = v; }
+  else db.draft[f] = toNum(v);
+  save();
+}
+
+function renderDraft() {
+  const el = document.getElementById('draft');
+  if (!el) return;
+  if (db.draft.entries.length) {
+    const rows = db.draft.entries.map((e, i) => `
+      <div class="entry">
+        <span>${esc(e.name)}</span>
+        <span class="row" style="gap:6px"><span class="num">× ${e.count}</span><button class="del" onclick="delDraft(${i})" aria-label="Удалить">✕</button></span>
+      </div>`).join('');
+    el.innerHTML = rows + `<div class="hr"></div>
+      <div class="row" style="justify-content:space-between"><span class="label">Всего</span><span class="num" style="font-size:22px">${draftTotal()}</span></div>`;
+  } else {
+    el.innerHTML = `<div class="empty">Пока пусто</div>`;
+  }
+}
+
+function addThrow() {
+  const name = val('tName');
+  let count = parseInt(document.getElementById('tCount').value, 10);
+  if (!name) { toast('Введите название броска'); return; }
+  if (!(count >= 1)) { toast('Укажите количество'); return; }
+  count = Math.min(count, 999);
+  const ex = db.draft.entries.find(e => e.name.toLowerCase() === name.toLowerCase());
+  if (ex) ex.count = Math.min(ex.count + count, 999);
+  else db.draft.entries.push({ name, count });
+  save();
+  document.getElementById('tCount').value = 1;
+  renderDraft();
+  toast(`+${count} · ${name}`);
+}
+
+function delDraft(i) {
+  db.draft.entries.splice(i, 1);
+  save();
+  renderDraft();
+}
+
+async function saveTraining() {
+  const d = db.draft;
+  const hasAny = d.entries.length || d.fights || d.fightMin || d.rubberMin;
+  if (!hasAny) { toast('Добавьте броски или рандори'); return; }
+  if (!db.user) { toast('Войдите в аккаунт'); return; }
+  const t = {
+    id: uid(),
+    name: 'Тренировка ' + (db.trainings.length + 1),
+    date: noonISO(d.date),
+    entries: d.entries,
+    fights: d.fights,
+    fightMin: d.fightMin,
+    rubberMin: d.rubberMin
+  };
+  db.trainings.push(t);
+  db.draft = newDraft(d.date);
+  save();
+  const ok = await remoteUpsertTraining(t);
+  if (ok) toast('Тренировка сохранена');
+  go('home');
+}
+
+/* ---------- edit a training ---------- */
+function viewTraining(id) {
+  const t = findT(id);
+  if (!t) { view = { name: 'home', param: null }; return viewHome(); }
+  const rows = t.entries.map((e, i) => `
+    <div class="entry">
+      <span>${esc(e.name)}</span>
+      <span class="row" style="gap:6px">
+        <input class="mini" type="number" inputmode="numeric" min="1" value="${e.count}" oninput="setEntry('${t.id}', ${i}, this.value)">
+        <button class="del" onclick="delEntry('${t.id}', ${i})" aria-label="Удалить">✕</button>
+      </span>
+    </div>`).join('');
+  const opts = JUDO_THROWS.map(n => `<option value="${esc(n)}">`).join('');
+  return `
+  <div class="top"><button class="back" onclick="go('home')">← Назад</button><span class="label">Редактирование</span></div>
+
+  <div class="label" style="margin-top:24px;margin-bottom:8px">Название</div>
+  <input value="${esc(t.name)}" maxlength="40" oninput="setTField('${t.id}', 'name', this.value)">
+
+  <div class="label" style="margin:16px 0 8px">Дата</div>
+  <input type="date" value="${ymd(new Date(t.date))}" oninput="setTField('${t.id}', 'date', this.value)">
+
+  <div class="card" style="margin-top:20px">
+    <div class="label">Всего бросков</div>
+    <div class="total" style="margin-top:10px">${sum(t)}</div>
+  </div>
+
+  <h2>Броски</h2>
+  <div class="card">
+    ${rows || '<div class="empty" style="padding:14px 0">Нет записей</div>'}
+    <div class="hr"></div>
+    <div class="label" style="margin-bottom:8px">Добавить бросок</div>
+    <input id="tAddName" list="throwList" maxlength="40" placeholder="Бросок" autocomplete="off" style="margin-bottom:10px">
+    <datalist id="throwList">${opts}</datalist>
+    <div class="row">
+      <input id="tAddCount" type="number" inputmode="numeric" min="1" value="1">
+      <button class="plus" onclick="addEntryTo('${t.id}')" aria-label="Добавить">+</button>
+    </div>
+  </div>
+
+  <h2>Рандори и тяга</h2>
+  <div class="card">${metricFields(t, f => `setTField('${t.id}', '${f}', this.value)`)}</div>
+
+  <button class="btn ghost" style="margin-top:24px" onclick="deleteTraining('${t.id}', this)">Удалить тренировку</button>`;
+}
+
+function setTField(id, f, v) {
+  const t = findT(id);
+  if (!t) return;
+  if (f === 'name') {
+    const name = v.trim();
+    if (name) t.name = name;
+  } else if (f === 'date') {
+    if (v) t.date = noonISO(v);
+  } else {
+    t[f] = toNum(v);
+  }
+  save();
+  syncTraining(id);
+}
+
+function setEntry(id, i, v) {
+  const t = findT(id);
+  if (!t || !t.entries[i]) return;
+  const n = toNum(v);
+  if (n && n >= 1) {
+    t.entries[i].count = n;
+    save();
+    syncTraining(id);
+  }
+}
+
+function delEntry(id, i) {
+  const t = findT(id);
+  if (!t) return;
+  t.entries.splice(i, 1);
+  save();
+  syncTraining(id);
+  render();
+}
+
+function addEntryTo(id) {
+  const t = findT(id);
+  if (!t) return;
+  const name = val('tAddName');
+  let count = parseInt(document.getElementById('tAddCount').value, 10);
+  if (!name) { toast('Введите название броска'); return; }
+  if (!(count >= 1)) { toast('Укажите количество'); return; }
+  count = Math.min(count, 999);
+  const ex = t.entries.find(e => e.name.toLowerCase() === name.toLowerCase());
+  if (ex) ex.count = Math.min(ex.count + count, 999);
+  else t.entries.push({ name, count });
+  save();
+  syncTraining(id);
+  toast(`+${count} · ${name}`);
+  render();
+}
+
+/* ---------- delete (two taps) ---------- */
+async function deleteTraining(id, btn) {
+  if (!btn.dataset.armed) {
+    btn.dataset.armed = '1';
+    btn.classList.add('armed');
+    btn.textContent = 'Нажмите ещё раз';
+    return;
+  }
+  db.trainings = db.trainings.filter(x => x.id !== id);
+  save();
+  toast('Тренировка удалена');
+  render();
+  if (db.user) {
+    const { error } = await sb.from('trainings').delete().eq('id', id);
+    if (error) toast('Не удалось удалить на сервере, попробуйте ещё раз');
+  }
+}
+
+/* ---------- calendar ---------- */
+function viewCalendar() {
+  if (!cal) {
+    const n = new Date();
+    cal = { y: n.getFullYear(), m: n.getMonth(), sel: ymd(n) };
+  }
+  const first = new Date(cal.y, cal.m, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const dim = new Date(cal.y, cal.m + 1, 0).getDate();
+  const todayK = ymd(new Date());
+  const has = {};
+  db.trainings.forEach(t => { has[ymd(new Date(t.date))] = true; });
+
+  let cells = '';
+  for (let i = 0; i < offset; i++) cells += '<span></span>';
+  for (let d = 1; d <= dim; d++) {
+    const k = ymd(new Date(cal.y, cal.m, d));
+    cells += `<button class="day${has[k] ? ' has' : ''}${k === todayK ? ' today' : ''}${k === cal.sel ? ' sel' : ''}" onclick="selectDay('${k}')">${d}</button>`;
+  }
+
+  const dayTs = trainingsOn(cal.sel);
+  const sd = parseYmd(cal.sel);
+  const selLabel = sd.getDate() + ' ' + MONTHS_RU[sd.getMonth()] + ', ' + ['вс','пн','вт','ср','чт','пт','сб'][sd.getDay()];
+  const monthName = first.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+  const list = dayTs.map(t => `
+    <div class="entry">
+      <button class="entry-main" onclick="go('training','${t.id}')">
+        <span class="num">${esc(t.name)}</span>
+        <span class="muted">${sum(t)} бр.${t.fights ? ' · ' + t.fights + ' сх.' : ''}${t.fightMin ? ' · ' + t.fightMin + ' мин' : ''}</span>
+      </button>
+      <button class="del" onclick="deleteTraining('${t.id}', this)" aria-label="Удалить">✕</button>
+    </div>`).join('');
+
+  return `
+  <div class="top">
+    <button class="back" onclick="shiftMonth(-1)" aria-label="Предыдущий месяц">‹</button>
+    <span class="label" style="color:var(--yel)">${monthName}</span>
+    <button class="back" onclick="shiftMonth(1)" aria-label="Следующий месяц">›</button>
+  </div>
+  <div class="cal-head"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+  <div class="cal-grid">${cells}</div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="row" style="justify-content:space-between">
+      <span class="label" style="color:#fff">${selLabel}</span>
+      <span class="num" style="color:var(--yel)">${dayTs.length} тр.</span>
+    </div>
+    <div style="margin-top:8px">${list || '<div class="empty" style="padding:14px 0">В этот день тренировок нет</div>'}</div>
+    <button class="btn" style="margin-top:14px" onclick="addOnDay()">Добавить тренировку</button>
+  </div>`;
+}
+
+function selectDay(k) { cal.sel = k; render(); }
+function shiftMonth(delta) {
+  const d = new Date(cal.y, cal.m + delta, 1);
+  cal.y = d.getFullYear();
+  cal.m = d.getMonth();
+  render();
+}
+function addOnDay() {
+  db.draft.date = cal.sel;
+  save();
+  go('throws');
+}
+
+/* ---------- profile ---------- */
+function viewProfile() {
+  const all = db.trainings.reduce((s, t) => s + sum(t), 0);
+  const fightsAll = db.trainings.reduce((s, t) => s + (t.fights || 0), 0);
+  const weeks = weeksStats(8);
+  const belts = BELTS.map(b => `<option ${b === db.user.belt ? 'selected' : ''}>${b}</option>`).join('');
+  return `
+  <div class="top"><span class="label">Профиль</span></div>
+  <h1 style="margin-top:20px">${esc(db.user.name)}</h1>
+
+  <div class="card" style="margin-top:22px">
+    <div class="grid2">
+      <div><div class="label">Тренировок</div><div class="num" style="font-size:30px;margin-top:8px">${db.trainings.length}</div></div>
+      <div><div class="label">Бросков всего</div><div class="num" style="font-size:30px;margin-top:8px">${all}</div></div>
+      <div><div class="label">Схваток</div><div class="num" style="font-size:22px;margin-top:8px">${fightsAll}</div></div>
+    </div>
+  </div>
+
+  <h2>Статистика · 8 недель</h2>
+  <div class="card"><div class="bars" style="margin-top:0">${barsHtml(weeks)}</div></div>
+
+  <h2>Настройки</h2>
+  <div class="list">
+    <div><div class="label" style="margin-bottom:8px">Имя</div><input value="${esc(db.user.name)}" maxlength="30" oninput="updateUser('name', this.value)"></div>
+    <div><div class="label" style="margin-bottom:8px">Пояс</div><select onchange="updateUser('belt', this.value)">${belts}</select></div>
+    <div><div class="label" style="margin-bottom:8px">E-mail</div><input value="${esc(db.user.email || '')}" disabled></div>
+    <div><div class="label" style="margin-bottom:8px">Спорт</div><input value="${esc(sportName())}" disabled></div>
+  </div>
+
+  <div class="legal"><button class="link" onclick="go('privacy')">Конфиденциальность</button></div>
+  <button class="btn ghost" style="margin-top:20px" onclick="logout()">Выйти из аккаунта</button>`;
+}
+
+function updateUser(key, v) {
+  const value = v.trim();
+  if (key === 'name' && !value) return;
+  db.user[key] = value;
+  save();
+  syncProfile(false);
+}
+
+/* ---------- navigation & render ---------- */
+function nav() {
+  if (!booted || !db.user || !db.user.sport) return '';
+  const items = [['home', 'Главная'], ['throws', 'Броски'], ['calendar', 'Календарь'], ['profile', 'Профиль']];
+  return `<nav class="nav">${items.map(([k, l]) =>
+    `<button class="${view.name === k ? 'on' : ''}${k === 'calendar' && view.name === k ? ' cal' : ''}" onclick="go('${k}')">${l}</button>`).join('')}</nav>`;
+}
+
+function render() {
+  let html;
+  if (!booted) {
+    html = `<div class="center"><div class="label">Загрузка…</div></div>`;
+  } else if (view.name === 'privacy') {
+    html = viewPrivacy();
+  } else if (!db.user) {
+    const screens = { login: viewLogin, register: viewRegister, confirm: viewConfirm };
+    html = (screens[view.name] || viewWelcome)();
+  } else if (!db.user.sport || view.name === 'sport') {
+    html = viewSport();
+  } else if (view.name === 'throws') {
+    html = viewThrows();
+  } else if (view.name === 'training') {
+    html = viewTraining(view.param);
+  } else if (view.name === 'calendar') {
+    html = viewCalendar();
+  } else if (view.name === 'profile') {
+    html = viewProfile();
+  } else {
+    html = viewHome();
+  }
+  document.getElementById('app').innerHTML = html + nav();
+  if (booted && db.user && db.user.sport && view.name === 'throws') renderDraft();
+  let bgKey = '';
+  if (booted && db.user && view.name === 'training') {
+    const t = findT(view.param);
+    bgKey = t ? trainingBgKey(t) : 'tatami';
+  }
+  setBg(bgKey);
+}
+
+render();
+boot();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
