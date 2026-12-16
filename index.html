@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>SPORTLOG</title>
+<meta name="description" content="KAESHI — бесплатный журнал бросков для дзюдо: тренировки, рандори, календарь, пояс и статистика.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KAESHI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>KAESHI — журнал бросков для дзюдо</title>
 <style>
 :root{--bg:#000;--fg:#fff;--mut:#8a8a8a;--line:#1f1f1f;--card:#0c0c0c;--field:#000;--yel:#FFD60A;--red:#ff4d4f}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -36,6 +43,7 @@ input[type=number]{-moz-appearance:textfield}
 .chip.on{background:#fff;color:#000;border-color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .back{background:none;border:none;color:#fff;font-size:13px;cursor:pointer;font-family:inherit;letter-spacing:.12em;text-transform:uppercase;padding:6px 0;font-weight:600}
+.logo{display:block;width:100%;max-width:300px;height:auto;margin-bottom:28px}
 .hero{padding:56px 0 8px}
 .hero h1{font-size:60px;line-height:.92;letter-spacing:-.04em}
 .hero p{color:var(--mut);margin-top:22px;line-height:1.6;font-size:15px}
@@ -215,7 +223,8 @@ function weeksStats(n) {
 function viewWelcome() {
   return `
   <div class="hero">
-    <div class="label">Sport log · 2026</div>
+    <img class="logo" src="logo.svg" alt="KAESHI">
+    <div class="label">Журнал бросков · дзюдо</div>
     <h1 style="margin-top:20px">Считай<br>каждый<br>бросок.</h1>
     <p>Журнал бросков для спортсменов: пояс, тренировки и недельная сводка — всё в одном месте.</p>
   </div>
@@ -664,6 +673,12 @@ function render() {
 }
 
 render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
